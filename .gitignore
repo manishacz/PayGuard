@@ -30,6 +30,7 @@ build/
 
 ### VS Code ###
 .vscode/
+docs/
 
 ### Environment & Logs ###
 *.log
@@ -37,7 +38,7 @@ build/
 .env.*
 !.env.example
 
-.agent/
+.agents/
 .agents/*
 !.agents/skills/
 .agents/skills/*
