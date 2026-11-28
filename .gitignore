@@ -37,10 +37,5 @@ docs/
 .env
 .env.*
 !.env.example
-
 .agents/
-.agents/*
-!.agents/skills/
-.agents/skills/*
-!.agents/skills/payguard-design-rules/
 .github
