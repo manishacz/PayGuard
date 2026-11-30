@@ -7,7 +7,7 @@ spring:
 
   # Local-dev defaults matching compose.yaml. Override with environment variables.
   datasource:
-    url: ${DB_URL:jdbc:postgresql://localhost:5432/fraud}
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/fraud?options=-c+TimeZone%3DUTC}
     username: ${DB_USERNAME:fraud}
     password: ${DB_PASSWORD:fraud}
     hikari:
@@ -31,12 +31,66 @@ spring:
     redis:
       host: ${REDIS_HOST:localhost}
       port: ${REDIS_PORT:6379}
+      timeout: 2s
 
   kafka:
     bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
+    consumer:
+      group-id: fraud-service
+      auto-offset-reset: earliest
+      enable-auto-commit: false
+      max-poll-records: 50
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+    producer:
+      acks: all
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.apache.kafka.common.serialization.StringSerializer
+      properties:
+        enable.idempotence: true
+        max.in.flight.requests.per.connection: 5
+        linger.ms: 0
+        # Keep: request < delivery < relay send-timeout, so an abandoned send dies before the relay retries it.
+        request.timeout.ms: 3000
+        delivery.timeout.ms: 5000
+        max.block.ms: 3000
 
 management:
   endpoints:
     web:
       exposure:
         include: health,info
+
+payguard:
+  fraud:
+    consumer:
+      concurrency: 3
+      transient-backoff-initial-ms: 1000
+      transient-backoff-max-ms: 30000
+      other-retries: 3
+      other-retry-interval-ms: 1000
+    alert-relay:
+      enabled: true
+      topic: fraud.alerts.raised
+      partitions: 3
+      replicas: 1
+      batch-size: 100
+      initial-delay-ms: 1000
+      fixed-delay-ms: 500
+      send-timeout-ms: 8000
+      max-cycle-ms: 10000
+    velocity:
+      window-seconds: 60
+      max-transfers: 5
+      cooldown-seconds: 60
+    rapid-drain:
+      percent: 80
+      min-balance-before: 10000
+      cooldown-seconds: 300
+    structuring:
+      # Illustrative placeholder in minor units; set your own. Not a regulatory figure.
+      reporting-threshold: 1000000
+      band-percent: 10
+      min-occurrences: 3
+      window-hours: 24
+      cooldown-seconds: 3600
