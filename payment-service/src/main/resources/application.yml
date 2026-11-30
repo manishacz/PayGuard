@@ -26,3 +26,32 @@ spring:
   flyway:
     enabled: true
     locations: classpath:db/migration
+
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
+    producer:
+      acks: all
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.apache.kafka.common.serialization.StringSerializer
+      properties:
+        enable.idempotence: true
+        max.in.flight.requests.per.connection: 5
+        linger.ms: 0
+        # An abandoned send must die before the relay retries it, or it could be delivered
+        # after its replacement and break per-key order. Keep: request < delivery < relay send-timeout.
+        request.timeout.ms: 3000
+        delivery.timeout.ms: 5000
+        max.block.ms: 3000
+
+payguard:
+  outbox:
+    relay:
+      enabled: true            # src/test/resources/application.properties sets this to false for Phase 1 tests
+      topic: payments.transfers.completed
+      partitions: 3
+      replicas: 1
+      batch-size: 100
+      initial-delay-ms: 1000
+      fixed-delay-ms: 500
+      send-timeout-ms: 8000
+      max-cycle-ms: 10000

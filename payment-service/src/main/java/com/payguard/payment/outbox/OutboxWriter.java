@@ -23,19 +23,24 @@ public class OutboxWriter {
         this.outboxRepository = outboxRepository;
     }
 
+    /**
+     * The partition key is the sending account, so every event for one account lands on one partition
+     * and is consumed in order.
+     */
     @Transactional(propagation = Propagation.MANDATORY)
     public OutboxEvent recordTransferCompleted(UUID transferId, UUID fromAccountId, UUID toAccountId,
                                                long amount, String currency,
                                                long fromBalanceAfter, long toBalanceAfter) {
         String payload = transferCompletedPayload(transferId, fromAccountId, toAccountId, amount, currency,
                 fromBalanceAfter, toBalanceAfter);
-        return outboxRepository.save(
-                new OutboxEvent(AGGREGATE_TRANSFER, transferId, EVENT_TRANSFER_COMPLETED, payload));
+        return outboxRepository.save(new OutboxEvent(
+                AGGREGATE_TRANSFER, transferId, EVENT_TRANSFER_COMPLETED, fromAccountId.toString(), payload));
     }
 
     /**
      * Builds the JSON by hand: every value is a UUID, a number, an ISO-4217 code validated against
-     * {@code ^[A-Z]{3}$}, or an ISO timestamp, so nothing needs escaping.
+     * {@code ^[A-Z]{3}$}, or an ISO timestamp, so nothing needs escaping. Matches
+     * {@code docs/contracts/transfer-completed.v1.json}.
      */
     static String transferCompletedPayload(UUID transferId, UUID fromAccountId, UUID toAccountId,
                                            long amount, String currency,
