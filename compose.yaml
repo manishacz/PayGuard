@@ -1,6 +1,6 @@
 services:
   postgres:
-    image: postgres:latest   # Pin this to the major version your volume was created with (docker exec payguard-postgres postgres --version)
+    image: postgres:19   # Pin this to the major version your volume was created with (docker exec payguard-postgres postgres --version)
     container_name: payguard-postgres
     restart: unless-stopped
     environment:
