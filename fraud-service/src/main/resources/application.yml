@@ -7,7 +7,7 @@ spring:
 
   # Local-dev defaults matching compose.yaml. Override with environment variables.
   datasource:
-    url: ${DB_URL:jdbc:postgresql://localhost:5432/fraud?options=-c+TimeZone%3DUTC}
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/fraud?options=-c%20TimeZone%3DUTC}
     username: ${DB_USERNAME:fraud}
     password: ${DB_PASSWORD:fraud}
     hikari:
